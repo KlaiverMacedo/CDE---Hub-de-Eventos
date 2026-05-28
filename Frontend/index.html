@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sistema de Vouchers</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <!-- Bootstrap Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css"
+    />
+    <!-- JsBarcode para código de barras -->
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="particles.css" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:ital,wght@0,100..700;1,100..700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="styles.css"> 
+
+  </head>
+  <body>
+    <div class="wrapper">
+      <div class="sidebar">
+        <h2><img src="assets_img/logo.png" class="img-fluid" /></h2>
+
+        <ul id="menu-navegacao">
+          <li>
+            <a href="#cadastro" class="menu-item active"
+              ><i class="bi bi-calendar-plus"></i> Cadastrar Evento</a
+            >
+          </li>
+          <li>
+            <a href="#geracao" class="menu-item"
+              ><i class="bi bi-upc-scan"></i> Gerar Vouchers</a
+            >
+          </li>
+          <li>
+            <a href="#acesso" class="menu-item"
+              ><i class="bi bi-printer"></i> Imprimir Vouchers</a
+            >
+          </li>
+          <li>
+            <a href="#relatorios" class="menu-item"
+              ><i class="bi bi-bar-chart-fill"></i> Relatórios</a
+            >
+          </li>
+          <li>
+            <a href="#devolucao" class="menu-item"
+              ><i class="bi bi-arrow-return-left"></i> Devolução</a
+            >
+          </li>
+          <li>
+            <a href="validador.html" target="_blank" class="menu-item"
+              ><i class="bi bi-qr-code"></i> Validador</a
+            >
+          </li>
+        </ul>
+        <!-- === COLE O DROPDOWN AQUI === -->
+        <div class="user-dropdown mt-auto">
+          <div class="dropdown">
+            <a
+              class="dropdown-toggle user-menu-item"
+              href="#"
+              role="button"
+              data-bs-toggle="dropdown"
+            >
+              <i class="bi bi-person-circle me-2"></i>
+              <span id="user-menu-name">Usuário</span>
+            </a>
+            <ul class="dropdown-menu">
+              <li>
+                <div class="dropdown-header">
+                  <small>Logado como</small>
+                  <div id="dropdown-user-name" class="fw-bold">Usuário</div>
+                  <small id="dropdown-user-email" class="text-muted"
+                    >email@exemplo.com</small
+                  >
+                </div>
+              </li>
+              <li><hr class="dropdown-divider" /></li>
+              <li>
+                <a class="dropdown-item" href="profile.html">
+                  <i class="bi bi-person me-2"></i>Meu Perfil
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item" href="configuracoes.html">
+                  <i class="bi bi-gear me-2"></i>Configurações
+                </a>
+              </li>
+              <li><hr class="dropdown-divider" /></li>
+              <li>
+                <a
+                  class="dropdown-item text-danger"
+                  href="#"
+                  onclick="fazerLogout()"
+                >
+                  <i class="bi bi-box-arrow-right me-2"></i>Sair
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <!-- === FIM DO DROPDOWN === -->
+      </div>
+
+      <div class="content">
+        <!-- Seção Cadastrar Evento -->
+        <div id="cadastro" class="content-section active">
+          <div class="form-section">
+            <h2 class="titulo-form mb-4">Cadastrar Evento</h2>
+            <form id="form-evento">
+              <div class="mb-3">
+                <label for="nomeEvento" class="form-label"
+                  >Nome do Evento</label
+                >
+                <input
+                  type="text"
+                  class="form-control"
+                  id="nomeEvento"
+                  required
+                  placeholder="Ex: Congresso FIEP 2024"
+                />
+              </div>
+              <div class="mb-3">
+                <label for="dataEvento" class="form-label"
+                  >Data do Evento</label
+                >
+                <input
+                  type="date"
+                  class="form-control"
+                  id="dataEvento"
+                  required
+                />
+              </div>
+
+              <!-- 🆕 SELEÇÃO DE TIPO DE VOUCHER -->
+              <div class="mb-4">
+                <label class="form-label fw-bold">Tipo de Voucher</label>
+
+                <!-- Tipo de Acesso -->
+                <div class="tipo-voucher-card">
+                  <h6 class="mb-3">
+                    <i class="bi bi-door-closed"></i> Tipo de Acesso
+                  </h6>
+                  <div class="row">
+                    <div class="col-md-6">
+                      <div
+                        class="form-check tipo-option"
+                        onclick="selecionarTipoAcesso('interno')"
+                      >
+                        <input
+                          class="form-check-input"
+                          type="radio"
+                          name="tipoAcesso"
+                          id="acessoInterno"
+                          value="interno"
+                          checked
+                        />
+                        <label
+                          class="form-check-label d-flex align-items-center"
+                          for="acessoInterno"
+                        >
+                          <span class="badge tipo-badge badge-interno me-2"
+                            >INTERNO</span
+                          >
+                          Acesso Interno
+                        </label>
+                        <small class="text-muted d-block mt-1"
+                          >Para colaboradores e funcionários</small
+                        >
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <div
+                        class="form-check tipo-option"
+                        onclick="selecionarTipoAcesso('externo')"
+                      >
+                        <input
+                          class="form-check-input"
+                          type="radio"
+                          name="tipoAcesso"
+                          id="acessoExterno"
+                          value="externo"
+                        />
+                        <label
+                          class="form-check-label d-flex align-items-center"
+                          for="acessoExterno"
+                        >
+                          <span class="badge tipo-badge badge-externo me-2"
+                            >EXTERNO</span
+                          >
+                          Acesso Externo
+                        </label>
+                        <small class="text-muted d-block mt-1"
+                          >Para convidados e visitantes</small
+                        >
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Tipo de Bebida -->
+                <div class="tipo-voucher-card">
+                  <h6 class="mb-3">
+                    <i class="bi bi-cup-straw"></i> Tipo de Bebida
+                  </h6>
+                  <div class="row">
+                    <div class="col-md-6">
+                      <div
+                        class="form-check tipo-option"
+                        onclick="selecionarTipoBebida('com_bebida')"
+                      >
+                        <input
+                          class="form-check-input"
+                          type="radio"
+                          name="tipoBebida"
+                          id="bebidaCom"
+                          value="com_bebida"
+                          checked
+                        />
+                        <label
+                          class="form-check-label d-flex align-items-center"
+                          for="bebidaCom"
+                        >
+                          <span class="badge tipo-badge badge-com-bebida me-2"
+                            >COM BEBIDA</span
+                          >
+                          Com Bebida
+                        </label>
+                        <small class="text-muted d-block mt-1"
+                          >Inclui refrigerante/suco</small
+                        >
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <div
+                        class="form-check tipo-option"
+                        onclick="selecionarTipoBebida('sem_bebida')"
+                      >
+                        <input
+                          class="form-check-input"
+                          type="radio"
+                          name="tipoBebida"
+                          id="bebidaSem"
+                          value="sem_bebida"
+                        />
+                        <label
+                          class="form-check-label d-flex align-items-center"
+                          for="bebidaSem"
+                        >
+                          <span class="badge tipo-badge badge-sem-bebida me-2"
+                            >SEM BEBIDA</span
+                          >
+                          Sem Bebida
+                        </label>
+                        <small class="text-muted d-block mt-1"
+                          >Apenas refeição</small
+                        >
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Resumo do Voucher -->
+                <div class="resumo-voucher">
+                  <h6 class="mb-2">
+                    <i class="bi bi-eye"></i> Resumo do Voucher:
+                  </h6>
+                  <div id="resumoVoucher" class="fw-bold">
+                    <span class="badge bg-light text-dark me-1">INTERNO</span>
+                    <span class="badge bg-light text-dark me-1"
+                      >COM BEBIDA</span
+                    >
+                  </div>
+                  <small class="opacity-75"
+                    >Este será o formato impresso nos vouchers</small
+                  >
+                </div>
+              </div>
+              <!-- FIM DA SELEÇÃO DE TIPO -->
+
+              <button type="submit" class="btn btn-success w-100 py-2">
+                <i class="bi bi-check-lg"></i> Cadastrar Evento
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Seção Gerar Vouchers -->
+        <div id="geracao" class="content-section">
+          <div class="form-section">
+            <h2 class="titulo-form mb-4">Gerar Vouchers</h2>
+            <form id="form-vouchers">
+              <div class="mb-3">
+                <label for="eventoSelect" class="form-label"
+                  >Escolha o Evento</label
+                >
+                <select class="form-select" id="eventoSelect" required>
+                  <option value="">Carregando eventos...</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label for="quantidadeVouchers" class="form-label"
+                  >Quantidade de Vouchers</label
+                >
+                <input
+                  type="number"
+                  class="form-control"
+                  id="quantidadeVouchers"
+                  min="1"
+                  required
+                  placeholder="Ex: 10"
+                />
+              </div>
+              <button type="submit" class="btn btn-success w-100 py-2">
+                <i class="bi bi-upc-scan"></i> Gerar Vouchers
+              </button>
+            </form>
+            <div id="status-geracao" class="mt-3"></div>
+          </div>
+        </div>
+
+        <!-- Seção Imprimir Vouchers -->
+        <div id="acesso" class="content-section">
+          <div class="form-section">
+            <h2 class="titulo-form mb-4">Acessar e Imprimir Vouchers</h2>
+            <form id="form-acessar-vouchers">
+              <div class="mb-3">
+                <label for="eventoAcessarSelect" class="form-label"
+                  >Escolha o Evento</label
+                >
+                <select class="form-select" id="eventoAcessarSelect" required>
+                  <option value="">Carregando eventos...</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label for="tamanhoImpressao" class="form-label"
+                  >Tamanho da Impressão</label
+                >
+                <select class="form-select" id="tamanhoImpressao" required>
+                  <option value="58">58mm (Pequeno)</option>
+                  <option value="80" selected>80mm (Padrão)</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-success w-100 py-2">
+                <i class="bi bi-printer"></i> Acessar e Imprimir
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Seção Devolução de Vouchers -->
+        <div id="devolucao" class="content-section">
+          <div class="form-section">
+            <h2 class="titulo-form mb-4">
+              <i class="bi bi-arrow-return-left"></i> Devolução de Vouchers
+            </h2>
+
+            <div class="alert alert-info">
+              <i class="bi bi-info-circle"></i>
+              <strong>Informação:</strong> A devolução será calculada
+              automaticamente em 10% do total de vouchers não utilizados.
+            </div>
+
+            <form id="form-devolucao">
+              <!-- Seleção do Evento -->
+              <div class="mb-3">
+                <label for="eventoDevolucaoSelect" class="form-label"
+                  >Evento para Devolução</label
+                >
+                <select class="form-select" id="eventoDevolucaoSelect" required>
+                  <option value="">Selecione um evento...</option>
+                </select>
+                <div class="form-text text-white">
+                  Selecione o evento para visualizar os vouchers disponíveis
+                  para devolução
+                </div>
+              </div>
+
+              <!-- Informações do Evento Selecionado -->
+              <div id="info-evento" class="card mb-4" style="display: none">
+                <div class="card-header bg-primary text-white">
+                  <i class="bi bi-calendar-event"></i> Informações do Evento
+                </div>
+                <div class="card-body">
+                  <div class="row">
+                    <div class="col-md-6">
+                      <strong>Vouchers Totais:</strong>
+                      <span id="info-total">0</span>
+                    </div>
+                    <div class="col-md-6">
+                      <strong>Vouchers Usados:</strong>
+                      <span id="info-usados">0</span>
+                    </div>
+                    <div class="col-md-6">
+                      <strong>Vouchers Disponíveis:</strong>
+                      <span id="info-disponiveis">0</span>
+                    </div>
+                    <div class="col-md-6">
+                      <strong>Devolução Máxima (10%):</strong>
+                      <span id="info-devolucao-max" class="text-success fw-bold"
+                        >0</span
+                      >
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Quantidade para Devolução -->
+              <div class="mb-3">
+                <label for="quantidadeDevolucao" class="form-label"
+                  >Quantidade para Devolução</label
+                >
+                <input
+                  type="number"
+                  class="form-control"
+                  id="quantidadeDevolucao"
+                  min="1"
+                  required
+                  placeholder="Informe a quantidade"
+                  disabled
+                />
+                <div class="form-text text-white">
+                  Quantidade máxima permitida:
+                  <span id="max-devolucao" class="fw-bold">0</span> vouchers
+                </div>
+              </div>
+
+              <!-- Data de Devolução -->
+              <div class="mb-3">
+                <label for="dataDevolucao" class="form-label"
+                  >Data da Devolução</label
+                >
+                <input
+                  type="date"
+                  class="form-control"
+                  id="dataDevolucao"
+                  required
+                />
+              </div>
+
+              <!-- Responsável -->
+              <div class="mb-3">
+                <label for="responsavelDevolucao" class="form-label"
+                  >Responsável pela Devolução</label
+                >
+                <input
+                  type="text"
+                  class="form-control"
+                  id="responsavelDevolucao"
+                  required
+                  placeholder="Nome do responsável"
+                />
+              </div>
+
+              <!-- Observações -->
+              <div class="mb-4">
+                <label for="observacaoDevolucao" class="form-label"
+                  >Observações</label
+                >
+                <textarea
+                  class="form-control"
+                  id="observacaoDevolucao"
+                  rows="3"
+                  placeholder="Informações adicionais sobre a devolução..."
+                ></textarea>
+              </div>
+
+              <!-- Resumo da Devolução -->
+              <div
+                id="resumo-devolucao"
+                class="card mb-4"
+                style="display: none"
+              >
+                <div class="card-header bg-success text-white">
+                  <i class="bi bi-check-circle"></i> Resumo da Devolução
+                </div>
+                <div class="card-body">
+                  <div class="row">
+                    <div class="col-md-6">
+                      <strong>Evento:</strong> <span id="resumo-evento">-</span>
+                    </div>
+                    <div class="col-md-6">
+                      <strong>Quantidade:</strong>
+                      <span id="resumo-quantidade">0</span> vouchers
+                    </div>
+                    <div class="col-md-6">
+                      <strong>Data:</strong> <span id="resumo-data">-</span>
+                    </div>
+                    <div class="col-md-6">
+                      <strong>Responsável:</strong>
+                      <span id="resumo-responsavel">-</span>
+                    </div>
+                    <div class="col-md-12 mt-2">
+                      <strong>Observações:</strong>
+                      <span id="resumo-observacoes">-</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                class="btn btn-success w-100 py-2"
+                id="btn-confirmar-devolucao"
+                disabled
+              >
+                <i class="bi bi-check-lg"></i> Confirmar Devolução
+              </button>
+            </form>
+
+            <!-- Histórico de Devoluções -->
+            <div class="mt-5">
+              <h4 class="text-white mb-3">
+                <i class="bi bi-clock-history"></i> Histórico de Devoluções
+              </h4>
+              <div class="table-responsive">
+                <table class="table table-dark table-striped">
+                  <thead>
+                    <tr>
+                      <th>Data</th>
+                      <th>Evento</th>
+                      <th>Quantidade</th>
+                      <th>Responsável</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="historico-devolucoes">
+                    <tr>
+                      <td colspan="5" class="text-center">
+                        Nenhuma devolução registrada
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Seção Relatórios (Dashboard Power BI Style) -->
+        <div id="relatorios" class="content-section">
+          <div class="dashboard-container">
+            <!-- Cabeçalho do Dashboard -->
+            <div class="dashboard-header">
+              <h1 class="dashboard-title">📊 Dashboard de Relatórios</h1>
+              <div class="dashboard-controls">
+                <select class="period-filter form-select">
+                  <option>Últimos 7 dias</option>
+                  <option>Últimos 30 dias</option>
+                  <option>Últimos 90 dias</option>
+                  <option selected>Este ano</option>
+                </select>
+                <button class="btn btn-primary btn-dashboard">
+                  <i class="bi bi-download"></i> Exportar
+                </button>
+              </div>
+            </div>
+
+            <!-- KPIs Principais -->
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <div class="kpi-label">Total de Eventos</div>
+                <div class="kpi-value">0</div>
+                <div class="kpi-trend trend-up">
+                  <i class="bi bi-arrow-up"></i> 0% vs período anterior
+                </div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Vouchers Ativos</div>
+                <div class="kpi-value">0</div>
+                <div class="kpi-trend trend-up">
+                  <i class="bi bi-arrow-up"></i> 0% vs período anterior
+                </div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Taxa de Uso</div>
+                <div class="kpi-value">0%</div>
+                <div class="kpi-trend trend-down">
+                  <i class="bi bi-arrow-down"></i> 0% vs período anterior
+                </div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Vouchers Devolvidos</div>
+                <div class="kpi-value">0</div>
+                <div class="kpi-trend trend-up">
+                  <i class="bi bi-arrow-up"></i> 0% vs período anterior
+                </div>
+              </div>
+            </div>
+
+            <!-- Filtros Rápidos -->
+            <div class="quick-filters">
+              <button
+                class="filter-btn active"
+                data-filtro="todos"
+                id="filtro-todos"
+              >
+                Todos os Eventos
+              </button>
+              <button
+                class="filter-btn"
+                data-filtro="ativos"
+                id="filtro-ativos"
+              >
+                Ativos
+              </button>
+              <button
+                class="filter-btn"
+                data-filtro="concluidos"
+                id="filtro-concluidos"
+              >
+                Concluídos
+              </button>
+              <button
+                class="filter-btn"
+                data-filtro="este-mes"
+                id="filtro-este-mes"
+              >
+                Este Mês
+              </button>
+              <button
+                class="filter-btn"
+                data-filtro="alta-performance"
+                id="filtro-alta-performance"
+              >
+                Alta Performance
+              </button>
+            </div>
+
+            <!-- 🆕 FILTROS AVANÇADOS PARA A TABELA -->
+            <div class="advanced-filters">
+              <div class="filter-header">
+                <h4><i class="bi bi-funnel"></i> Filtros Avançados</h4>
+                <button
+                  class="btn btn-sm btn-outline-secondary"
+                  id="toggle-filters"
+                >
+                  <i class="bi bi-chevron-down"></i> Mostrar/Ocultar
+                </button>
+              </div>
+              <div class="filter-content" id="filter-content">
+                <div class="row g-3">
+                  <div class="col-md-3">
+                    <label for="filter-evento" class="form-label">Evento</label>
+                    <input
+                      type="text"
+                      class="form-control"
+                      id="filter-evento"
+                      placeholder="Filtrar por nome..."
+                    />
+                  </div>
+                  <div class="col-md-2">
+                    <label for="filter-data-inicio" class="form-label"
+                      >Data Início</label
+                    >
+                    <input
+                      type="date"
+                      class="form-control"
+                      id="filter-data-inicio"
+                    />
+                  </div>
+                  <div class="col-md-2">
+                    <label for="filter-data-fim" class="form-label"
+                      >Data Fim</label
+                    >
+                    <input
+                      type="date"
+                      class="form-control"
+                      id="filter-data-fim"
+                    />
+                  </div>
+                  <div class="col-md-2">
+                    <label for="filter-status" class="form-label">Status</label>
+                    <select class="form-select" id="filter-status">
+                      <option value="">Todos</option>
+                      <option value="ativos">Ativos</option>
+                      <option value="usados">Usados</option>
+                      <option value="expirados">Expirados</option>
+                      <option value="devolvidos">Devolvidos</option>
+                    </select>
+                  </div>
+                  <div class="col-md-2">
+                    <label for="filter-uso" class="form-label">% Uso</label>
+                    <select class="form-select" id="filter-uso">
+                      <option value="">Todos</option>
+                      <option value="alta">Alta (>50%)</option>
+                      <option value="media">Média (20-50%)</option>
+                      <option value="baixa">Baixa (<20%)</option>
+                    </select>
+                  </div>
+                  <div class="col-md-1 d-flex align-items-end">
+                    <button class="btn btn-primary w-100" id="aplicar-filtros">
+                      <i class="bi bi-funnel"></i>
+                    </button>
+                  </div>
+                </div>
+                <div class="row mt-2">
+                  <div class="col-12">
+                    <button
+                      class="btn btn-sm btn-outline-danger"
+                      id="limpar-filtros"
+                    >
+                      <i class="bi bi-x-circle"></i> Limpar Filtros
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Grid Principal -->
+            <div class="dashboard-grid">
+              <!-- Tabela de Eventos -->
+              <div class="events-table-container">
+                <div class="table-header">
+                  <h3 class="table-title">📋 Eventos Cadastrados</h3>
+                  <div class="table-controls">
+                    <div
+                      class="input-group input-group-sm"
+                      style="width: 250px"
+                    >
+                      <input
+                        type="text"
+                        class="form-control"
+                        id="search-events"
+                        placeholder="Buscar eventos..."
+                      />
+                      <button
+                        class="btn btn-outline-secondary"
+                        type="button"
+                        id="clear-search"
+                      >
+                        <i class="bi bi-x"></i>
+                      </button>
+                    </div>
+                    <button
+                      class="btn btn-outline-primary btn-sm btn-atualizar"
+                    >
+                      <i class="bi bi-arrow-clockwise"></i> Atualizar
+                    </button>
+                  </div>
+                </div>
+                <div class="table-responsive">
+                  <table class="events-table">
+                    <thead>
+                      <tr>
+                        <th data-sort="id">
+                          ID <i class="bi bi-arrow-down-up"></i>
+                        </th>
+                        <th data-sort="evento">
+                          Evento <i class="bi bi-arrow-down-up"></i>
+                        </th>
+                        <th data-sort="data">
+                          Data <i class="bi bi-arrow-down-up"></i>
+                        </th>
+                        <th data-sort="total">
+                          Total <i class="bi bi-arrow-down-up"></i>
+                        </th>
+                        <th data-sort="ativos">
+                          Ativos <i class="bi bi-arrow-down-up"></i>
+                        </th>
+                        <th data-sort="usados">
+                          Usados <i class="bi bi-arrow-down-up"></i>
+                        </th>
+                        <th data-sort="expirados">
+                          Expirados <i class="bi bi-arrow-down-up"></i>
+                        </th>
+                        <!-- ✅ NOVA COLUNA: DEVOLVIDOS -->
+                        <th data-sort="devolvidos">
+                          Devolvidos <i class="bi bi-arrow-down-up"></i>
+                        </th>
+                        <th data-sort="uso">
+                          % Uso <i class="bi bi-arrow-down-up"></i>
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody id="events-table-body">
+                      <!-- Os dados serão carregados aqui via JavaScript -->
+                    </tbody>
+                  </table>
+                </div>
+                <div class="table-footer mt-3">
+                  <div
+                    class="d-flex justify-content-between align-items-center"
+                  >
+                    <div class="table-info" id="table-info">
+                      Mostrando 0 de 0 eventos
+                    </div>
+                    <div class="pagination-controls">
+                      <button
+                        class="btn btn-sm btn-outline-secondary"
+                        id="prev-page"
+                        disabled
+                      >
+                        <i class="bi bi-chevron-left"></i>
+                      </button>
+                      <span class="mx-2" id="page-info">Página 1</span>
+                      <button
+                        class="btn btn-sm btn-outline-secondary"
+                        id="next-page"
+                        disabled
+                      >
+                        <i class="bi bi-chevron-right"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Métricas e Gráficos -->
+              <div class="metrics-container">
+                <div class="metric-card">
+                  <h4 class="metric-title">📈 Distribuição de Status</h4>
+                  <div class="chart-placeholder">
+                    <i class="bi bi-pie-chart-fill me-2"></i>Gráfico de Pizza
+                  </div>
+                </div>
+                <div class="metric-card">
+                  <h4 class="metric-title">📊 Uso ao Longo do Tempo</h4>
+                  <div class="chart-placeholder">
+                    <i class="bi bi-graph-up me-2"></i>Gráfico de Linhas
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/filters.js"></script>
+
+    <script>
+      // 🆕 FUNÇÕES PARA SELEÇÃO DE TIPOS
+      function selecionarTipoAcesso(tipo) {
+        document.querySelectorAll(".tipo-voucher-card").forEach((card) => {
+          if (card.querySelector("h6").textContent.includes("Acesso")) {
+            card.classList.add("active");
+          }
+        });
+        atualizarResumo();
+      }
+
+      function selecionarTipoBebida(tipo) {
+        document.querySelectorAll(".tipo-voucher-card").forEach((card) => {
+          if (card.querySelector("h6").textContent.includes("Bebida")) {
+            card.classList.add("active");
+          }
+        });
+        atualizarResumo();
+      }
+
+      function atualizarResumo() {
+        const tipoAcesso = document.querySelector(
+          'input[name="tipoAcesso"]:checked'
+        ).value;
+        const tipoBebida = document.querySelector(
+          'input[name="tipoBebida"]:checked'
+        ).value;
+
+        const resumo = document.getElementById("resumoVoucher");
+        resumo.innerHTML = "";
+
+        // Adicionar badges conforme seleção
+        if (tipoAcesso === "interno") {
+          resumo.innerHTML +=
+            '<span class="badge bg-light text-dark me-1">INTERNO</span>';
+        } else {
+          resumo.innerHTML +=
+            '<span class="badge bg-light text-dark me-1">EXTERNO</span>';
+        }
+
+        if (tipoBebida === "com_bebida") {
+          resumo.innerHTML +=
+            '<span class="badge bg-light text-dark me-1">COM BEBIDA</span>';
+        } else {
+          resumo.innerHTML +=
+            '<span class="badge bg-light text-dark me-1">SEM BEBIDA</span>';
+        }
+      }
+
+      // === FUNÇÃO DE LOGOUT (DEVE SER GLOBAL) ===
+      function fazerLogout() {
+        if (confirm("Tem certeza que deseja sair do sistema?")) {
+          console.log("Fazendo logout...");
+
+          // Remove todos os dados do usuário
+          localStorage.removeItem("auth_token");
+          localStorage.removeItem("user_name");
+          localStorage.removeItem("user_email");
+
+          // Redireciona para a página de login
+          window.location.href = "login.html";
+        }
+      }
+
+      // Inicializar quando a página carregar
+      document.addEventListener("DOMContentLoaded", function () {
+        console.log("Carregando dados do usuário...");
+
+        // Verifica se o usuário está logado
+        const token = localStorage.getItem("auth_token");
+        if (!token) {
+          console.log("Não está logado, redirecionando...");
+          window.location.href = "login.html";
+          return;
+        }
+
+        // Carrega os dados do usuário no menu
+        const userName = localStorage.getItem("user_name");
+        const userEmail = localStorage.getItem("user_email");
+
+        console.log("Dados do usuário:", userName, userEmail);
+
+        if (userName) {
+          document.getElementById("user-menu-name").textContent = userName;
+          document.getElementById("dropdown-user-name").textContent = userName;
+        }
+
+        if (userEmail) {
+          document.getElementById("dropdown-user-email").textContent =
+            userEmail;
+        }
+
+        // Inicializar resumo do voucher
+        atualizarResumo();
+
+        // Inicializar filtros
+        if (typeof initFilters === "function") {
+          initFilters();
+        }
+      });
+    </script>
+  </body>
+</html>
